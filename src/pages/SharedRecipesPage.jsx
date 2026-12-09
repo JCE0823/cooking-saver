@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import * as api from "../api.js";
 import { RecipeForm } from "../components/RecipeForm.jsx";
+import { RecipeFeedback } from "../components/RecipeFeedback.jsx";
 import { userFacingError } from "../error-messages.js";
 
 function sourceLabel(source) {
@@ -212,6 +213,7 @@ export function SharedRecipesPage({ canManage = false }) {
                     </button>
                   </>
                 ) : null}
+                <RecipeFeedback recipeId={recipe.id} />
               </article>
             </li>
           ))}

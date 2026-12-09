@@ -8,6 +8,7 @@ import { createGenerationRouter } from "./generation-route.js";
 import { createRecipeRouter } from "./recipe-routes.js";
 import { createSharedRecipeRouter } from "./shared-recipe-routes.js";
 import { createSessionAuth } from "./session-auth.js";
+import { createFeedbackRouter } from "./feedback-routes.js";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE_CONNECTION_ERROR_CODES = new Set([
@@ -44,6 +45,7 @@ function logError(error) {
 export function createApp({
   repository,
   authRepository,
+  feedbackPool,
   generateRecipe,
   verifier,
   ownerEmail,
@@ -97,6 +99,10 @@ export function createApp({
   app.get("/api/health", (_request, response) => {
     response.json({ ok: true });
   });
+
+  if (feedbackPool) {
+    app.use("/api/shared-recipes", createFeedbackRouter(feedbackPool));
+  }
 
   if (repository) {
     app.use("/api/recipes", createRecipeRouter({ repository }));

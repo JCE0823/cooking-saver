@@ -3,6 +3,11 @@
 Cooking Saver is a React and Express recipe application built for SI 212. It searches a
 persistent recipe collection and begins with ten starter recipes.
 
+## Round 1 · Community feedback
+
+Open **Shared Recipes** and select **Feedback** on a recipe to see its average rating,
+rating count, and comments. Sign in to add, update, or remove your own review.
+
 Run `npm ci`, `npm test`, and `npm run build` to verify the project.
 
 ## Local development

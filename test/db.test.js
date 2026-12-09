@@ -40,7 +40,8 @@ describe("PostgreSQL database", () => {
     expect(migrations.rows.map((row) => row.version)).toEqual([
       "001-initial-schema.sql",
       "002-starter-seed-state.sql",
-      "003-users-sessions-and-recipe-owners.sql"
+      "003-users-sessions-and-recipe-owners.sql",
+      "004-recipe-reviews.sql"
     ]);
   });
 

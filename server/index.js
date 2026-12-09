@@ -38,6 +38,7 @@ async function start() {
     const app = createApp({
       repository,
       authRepository,
+      feedbackPool: pool,
       verifier: createGoogleVerifier({ clientId: config.googleClientId }),
       ownerEmail: config.ownerEmail,
       googleClientId: config.googleClientId,
