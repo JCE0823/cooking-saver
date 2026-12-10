@@ -150,15 +150,15 @@ describe("server restart persistence", () => {
     server = await startServer(databaseUrl);
     await ensureSession();
 
-    const before = await getJson(server.url, "/api/recipes");
+    const before = await getJson(server.url, "/api/shared-recipes");
     const pancakes = before.find((recipe) => recipe.name === "Pancakes");
     expect(pancakes).toBeDefined();
-    await request(server.url, `/api/recipes/${pancakes.id}`, "DELETE");
+    await request(server.url, `/api/shared-recipes/${pancakes.id}`, "DELETE");
 
     await stopServer(server.child);
     server = await startServer(databaseUrl);
 
-    const after = await getJson(server.url, "/api/recipes");
+    const after = await getJson(server.url, "/api/shared-recipes");
     expect(after.some((recipe) => recipe.name === "Pancakes")).toBe(false);
   });
 

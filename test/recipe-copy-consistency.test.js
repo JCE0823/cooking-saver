@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { migrateDatabase } from "../server/db.js";
 import { createRecipeRepository } from "../server/recipe-repository.js";
 import { createTestPool } from "./postgres.js";
+import { seedTestUser } from "./session-auth-fixture.js";
 
 const originalRecipe = {
   name: "Original Soup",
@@ -32,6 +33,7 @@ describe("shared recipe copying", () => {
   it.skipIf(!process.env.TEST_DATABASE_URL)("keeps scalar and child data from one source snapshot", async () => {
     pool = createTestPool();
     await migrateDatabase(pool);
+    await seedTestUser(pool, { id: 42 });
     const repository = createRecipeRepository(pool);
     const shared = await repository.createShared(originalRecipe);
 
