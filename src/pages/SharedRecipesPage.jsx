@@ -3,6 +3,7 @@ import * as api from "../api.js";
 import { RecipeForm } from "../components/RecipeForm.jsx";
 import { RecipeFeedback } from "../components/RecipeFeedback.jsx";
 import { RevisionPanel } from "../components/RevisionPanel.jsx";
+import { MonthlyFeedbackPanel } from "../components/MonthlyFeedbackPanel.jsx";
 import { userFacingError } from "../error-messages.js";
 
 function sourceLabel(source) {
@@ -146,6 +147,7 @@ export function SharedRecipesPage({ canManage = false }) {
         <button type="button" onClick={beginCreate}>Add Shared Recipe</button>
       ) : null}
       {canManage && <RevisionPanel onPublished={loadRecipes} />}
+      {canManage && <MonthlyFeedbackPanel />}
 
       {message ? <p role="status">{message}</p> : null}
       {listStatus === "loading" ? <p role="status">Loading shared recipes…</p> : null}

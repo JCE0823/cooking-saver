@@ -3,6 +3,7 @@ import { newDb } from "pg-mem";
 
 const { Pool } = pg;
 const APPLICATION_DATA_TABLES = [
+  "monthly_feedback_reports",
   "recipe_revisions",
   "recipe_reviews",
   "instructions",
@@ -18,7 +19,8 @@ const APPLICATION_MIGRATIONS = [
   "002-starter-seed-state.sql",
   "003-users-sessions-and-recipe-owners.sql",
   "004-recipe-reviews.sql",
-  "005-recipe-revisions.sql"
+  "005-recipe-revisions.sql",
+  "006-monthly-feedback.sql"
 ];
 
 function quoteIdentifier(identifier) {

@@ -17,6 +17,9 @@ by Neon, not Render.
 To enable AI revision drafts, set `UMGPT_API_KEY` and `UMGPT_MODEL` in the
 server's environment. Leave the key out of Git. The server checks for qualifying
 recipes on startup, after review changes, and periodically while it is running.
+The same settings enable monthly feedback reports. The server checks on startup
+and hourly for the previous month's report. If the service sleeps, it checks
+when it wakes up.
 
 Apply the repository `render.yaml` Blueprint. Enter these settings in the Node service's Render
 dashboard without committing their values:

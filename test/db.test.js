@@ -42,7 +42,8 @@ describe("PostgreSQL database", () => {
       "002-starter-seed-state.sql",
       "003-users-sessions-and-recipe-owners.sql",
       "004-recipe-reviews.sql",
-      "005-recipe-revisions.sql"
+      "005-recipe-revisions.sql",
+      "006-monthly-feedback.sql"
     ]);
   });
 

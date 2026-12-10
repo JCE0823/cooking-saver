@@ -15,6 +15,13 @@ proposal based on comments. As the owner, open **AI revision drafts** on **Share
 to compare the original and proposed recipes, read the explanation, and publish or discard.
 See [DEPLOY.md](DEPLOY.md) for model configuration.
 
+## Monthly owner feedback
+
+On **Shared Recipes**, open **Monthly feedback reports** to review pros and cons
+for each shared recipe and the number of distinct users who mentioned each theme.
+Reports cover the previous calendar month in Eastern time, based on the latest
+saved comments at report time, and are available to the owner.
+
 Run `npm ci`, `npm test`, and `npm run build` to verify the project.
 
 ## Local development

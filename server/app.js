@@ -49,6 +49,7 @@ export function createApp({
   feedbackPool,
   revisionWorker,
   revisionConfigured = false,
+  monthlyFeedbackConfigured,
   generateRecipe,
   verifier,
   ownerEmail,
@@ -110,6 +111,18 @@ export function createApp({
     app.use("/api/recipe-revisions", createRevisionRouter({
       pool: feedbackPool, repository, worker: revisionWorker, configured: revisionConfigured
     }));
+  }
+  if (feedbackPool && monthlyFeedbackConfigured !== undefined) {
+    app.get("/api/monthly-feedback", async (request, response) => {
+      if (request.user.role !== "owner") {
+        return response.status(403).json({ error: "owner_required" });
+      }
+      const { rows } = await feedbackPool.query(`
+        SELECT month, status, recipes FROM monthly_feedback_reports
+        ORDER BY month DESC LIMIT 24
+      `);
+      return response.json({ configured: monthlyFeedbackConfigured, reports: rows });
+    });
   }
 
   if (repository) {
