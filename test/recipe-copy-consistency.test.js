@@ -42,7 +42,8 @@ describe("shared recipe copying", () => {
     let releaseCopy;
     const copyReleased = new Promise((resolve) => { releaseCopy = resolve; });
     const originalConnect = pool.connect.bind(pool);
-    pool.connect = async () => {
+    pool.connect = async (...args) => {
+      if (args.length) return originalConnect(...args);
       const client = await originalConnect();
       const originalQuery = client.query.bind(client);
       client.query = async (...args) => {
@@ -58,18 +59,24 @@ describe("shared recipe copying", () => {
     };
 
     const copyPromise = repository.copyShared(shared.id, 42);
-    await sourceRead;
+    let updatePromise;
+    try {
+      await Promise.race([sourceRead, copyPromise]);
 
-    let updateFinished = false;
-    const updatePromise = repository.updateShared(shared.id, updatedRecipe)
-      .then((result) => {
-        updateFinished = true;
-        return result;
-      });
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(updateFinished).toBe(false);
+      let updateFinished = false;
+      updatePromise = repository.updateShared(shared.id, updatedRecipe)
+        .then((result) => {
+          updateFinished = true;
+          return result;
+        });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(updateFinished).toBe(false);
+    } finally {
+      releaseCopy();
+      pool.connect = originalConnect;
+      await Promise.allSettled([copyPromise, updatePromise]);
+    }
 
-    releaseCopy();
     const copied = await copyPromise;
     await updatePromise;
 
