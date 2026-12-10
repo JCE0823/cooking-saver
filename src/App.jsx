@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import * as api from "./api.js";
 import { GoogleSignIn } from "./components/GoogleSignIn.jsx";
 import { SearchPage } from "./pages/SearchPage.jsx";
 import { RecipesPage } from "./pages/RecipesPage.jsx";
 import { SharedRecipesPage } from "./pages/SharedRecipesPage.jsx";
+import { SavedRecipesPage } from "./pages/SavedRecipesPage.jsx";
 
 export function App() {
   const [status, setStatus] = useState("loading");
@@ -92,9 +93,8 @@ export function App() {
         <div>
           <header>
             <nav aria-label="Main navigation">
-              <NavLink to="/" end>Search</NavLink>
-              <NavLink to="/recipes">My Recipes</NavLink>
-              {user.role === "owner" ? <NavLink to="/shared-recipes">Shared Recipes</NavLink> : null}
+              <NavLink to="/" end>Recipes</NavLink>
+              <NavLink to="/recipes">My List</NavLink>
               <span className="signed-in-user">
                 {user.pictureUrl ? (
                   <img
@@ -112,9 +112,13 @@ export function App() {
           {error ? <p role="alert" className="session-message">{error}</p> : null}
           <main>
             <Routes>
-              <Route path="/" element={<SearchPage />} />
-              <Route path="/recipes" element={<RecipesPage />} />
-              <Route path="/shared-recipes" element={<SharedRecipesPage canManage={user.role === "owner"} />} />
+              <Route path="/" element={<>
+                <SearchPage catalog canCreate={user.role === "owner"} />
+                <SharedRecipesPage catalog canManage={user.role === "owner"} />
+              </>} />
+              <Route path="/recipes" element={<SavedRecipesPage />} />
+              <Route path="/private-recipes" element={<RecipesPage legacy />} />
+              <Route path="/shared-recipes" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>

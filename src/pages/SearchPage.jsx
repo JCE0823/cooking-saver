@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import * as api from "../api.js";
 import { RecipeCard } from "../components/RecipeCard.jsx";
 import { RecipeForm } from "../components/RecipeForm.jsx";
+import { RecipeFeedback } from "../components/RecipeFeedback.jsx";
+import { BookmarkButton } from "../components/BookmarkButton.jsx";
 import { userFacingError } from "../error-messages.js";
 
 function scopeLabel(scope) {
@@ -9,7 +11,7 @@ function scopeLabel(scope) {
   return scope.charAt(0).toUpperCase() + scope.slice(1);
 }
 
-export function SearchPage() {
+export function SearchPage({ catalog = false, canCreate = true }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("idle");
   const [matches, setMatches] = useState([]);
@@ -42,7 +44,8 @@ export function SearchPage() {
     setCopyStatus("idle");
 
     try {
-      const results = await api.searchRecipes(query);
+      const visible = await api.searchRecipes(query);
+      const results = catalog ? visible.filter((entry) => entry.scope === "shared") : visible;
       if (requestToken !== searchRequestRef.current || requestedQuery !== queryRef.current) return;
       setMatches(results);
       if (results.length === 0) {
@@ -115,7 +118,8 @@ export function SearchPage() {
     setSaveFieldErrors({});
 
     try {
-      const savedRecipe = await api.createRecipe(reviewedRecipe);
+      const savedRecipe = await (catalog ? api.createSharedRecipe(reviewedRecipe) : api.createRecipe(reviewedRecipe));
+      if (catalog) window.dispatchEvent(new Event("cooking-saver:catalog-updated"));
       setRecipe(savedRecipe);
       setPreviewRecipe(null);
       setGenerationStatus("idle");
@@ -151,7 +155,7 @@ export function SearchPage() {
 
   return (
     <section aria-labelledby="search-heading">
-      <h1 id="search-heading">Search recipes</h1>
+      <h1 id="search-heading">{catalog ? "Recipes" : "Search recipes"}</h1>
       <form onSubmit={submitSearch}>
         <label htmlFor="dish-name">Dish name</label>
         <input
@@ -168,7 +172,7 @@ export function SearchPage() {
         <button type="submit">Search</button>
       </form>
 
-      {status === "idle" ? <p>Search your saved recipes by dish name.</p> : null}
+      {status === "idle" ? <p>{catalog ? "Search the recipe catalog by dish name." : "Search your saved recipes by dish name."}</p> : null}
       {status === "loading" ? <p role="status">Loading…</p> : null}
 
       {status === "matches" ? (
@@ -188,13 +192,16 @@ export function SearchPage() {
       ) : null}
 
       {status === "recipe" && recipe ? (
-        <RecipeCard recipe={recipe} onCopy={copyRecipe} copyStatus={copyStatus} />
+        <>
+          <RecipeCard recipe={recipe} onCopy={catalog ? undefined : copyRecipe} copyStatus={copyStatus} />
+          {catalog && <><BookmarkButton recipeId={recipe.id} /><RecipeFeedback recipeId={recipe.id} /></>}
+        </>
       ) : null}
 
       {status === "not-found" ? (
         <section aria-labelledby="not-found-heading">
           <h2 id="not-found-heading">No saved recipes matched “{query}”.</h2>
-          {generationStatus === "idle" || generationStatus === "loading" ? (
+          {canCreate && (generationStatus === "idle" || generationStatus === "loading") ? (
             <button
               type="button"
               onClick={generatePreview}

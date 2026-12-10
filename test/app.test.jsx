@@ -1,8 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "../src/App.jsx";
 import * as api from "../src/api.js";
+
+beforeEach(() => {
+  window.history.replaceState({}, "", "/");
+  vi.spyOn(api, "listSharedRecipes").mockResolvedValue([]);
+});
 
 afterEach(() => {
   cleanup();
@@ -60,17 +65,36 @@ describe("application shell", () => {
     render(<App />);
     await screen.findByRole("navigation", { name: /main/i });
 
-    expect(screen.getByRole("link", { name: /search/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: /my recipes/i })).toHaveAttribute("href", "/recipes");
+    expect(screen.getByRole("link", { name: "Recipes" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "My List" })).toHaveAttribute("href", "/recipes");
     expect(screen.queryByRole("link", { name: /shared recipes/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "AI revision drafts" })).not.toBeInTheDocument();
   });
 
-  it("offers shared recipe navigation only to owners", async () => {
+  it("offers AI tools to owners inside the catalog", async () => {
     vi.spyOn(api, "getPublicConfig").mockResolvedValue({ googleClientId: "client-123" });
     vi.spyOn(api, "getSession").mockResolvedValue({ user: ownerUser });
 
     render(<App />);
-    expect(await screen.findByRole("link", { name: /shared recipes/i })).toHaveAttribute("href", "/shared-recipes");
+    expect(await screen.findByRole("button", { name: "AI revision drafts" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Monthly feedback reports" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /shared recipes/i })).not.toBeInTheDocument();
+  });
+
+  it("lets a regular user bookmark a catalog recipe and remove it from My List", async () => {
+    vi.spyOn(api, "getPublicConfig").mockResolvedValue({ googleClientId: "client-123" });
+    vi.spyOn(api, "getSession").mockResolvedValue({ user: normalUser });
+    vi.mocked(api.listSharedRecipes).mockResolvedValue([{ id: 1, name: "Pasta" }]);
+    const save = vi.spyOn(api, "saveBookmark").mockResolvedValue();
+    vi.spyOn(api, "listBookmarks").mockResolvedValue([{ id: 1, name: "Pasta" }]);
+    const remove = vi.spyOn(api, "removeBookmark").mockResolvedValue();
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Save to My List" }));
+    expect(save).toHaveBeenCalledWith(1);
+    await userEvent.click(screen.getByRole("link", { name: "My List" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Remove from My List" }));
+    expect(remove).toHaveBeenCalledWith(1);
+    expect(await screen.findByText(/no saved recipes yet/i)).toBeVisible();
   });
 
   it("returns to sign in when a live session expires", async () => {

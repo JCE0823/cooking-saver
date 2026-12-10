@@ -13,7 +13,7 @@ function scopeLabel(scope) {
   return scope.charAt(0).toUpperCase() + scope.slice(1);
 }
 
-export function RecipesPage() {
+export function RecipesPage({ legacy = false }) {
   const [recipes, setRecipes] = useState([]);
   const [listStatus, setListStatus] = useState("loading");
   const [listError, setListError] = useState("");
@@ -147,8 +147,8 @@ export function RecipesPage() {
 
   return (
     <section aria-labelledby="my-recipes-heading">
-      <h1 id="my-recipes-heading">My Recipes</h1>
-      <button type="button" onClick={beginCreate}>Add Recipe</button>
+      <h1 id="my-recipes-heading">{legacy ? "Previously created private recipes" : "My Recipes"}</h1>
+      {!legacy && <button type="button" onClick={beginCreate}>Add Recipe</button>}
 
       {message ? <p role="status">{message}</p> : null}
       {listStatus === "loading" ? <p role="status">Loading saved recipes…</p> : null}
@@ -217,6 +217,16 @@ export function RecipesPage() {
                 >
                   Delete
                 </button>
+                {legacy && <button type="button" onClick={async () => {
+                  if (!window.confirm(`Share “${recipe.name}”, including its notes, with everyone who signs in?`)) return;
+                  try {
+                    await api.shareLegacyRecipe(recipe.id);
+                    setMessage(`${recipe.name} is now in the shared catalog.`);
+                    await loadRecipes();
+                  } catch {
+                    setMessage("Couldn’t share this recipe. Try again.");
+                  }
+                }}>Share with everyone</button>}
               </article>
             </li>
           ))}

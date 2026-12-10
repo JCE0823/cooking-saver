@@ -101,6 +101,12 @@ export const copySharedRecipe = (id) => requestJSON(
 );
 
 export const listSharedRecipes = () => requestJSON("/api/shared-recipes");
+export const listBookmarks = () => requestJSON("/api/bookmarks");
+export const saveBookmark = (id) => requestJSON(`/api/bookmarks/${encodeURIComponent(id)}`, { method: "PUT" });
+export const removeBookmark = (id) => requestJSON(`/api/bookmarks/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const shareLegacyRecipe = (id) => requestJSON(
+  `/api/legacy-recipes/${encodeURIComponent(id)}/share`, { method: "POST" }
+);
 
 export const listRevisions = () => requestJSON("/api/recipe-revisions");
 export const listMonthlyFeedback = () => requestJSON("/api/monthly-feedback");

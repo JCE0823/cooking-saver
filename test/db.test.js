@@ -43,7 +43,8 @@ describe("PostgreSQL database", () => {
       "003-users-sessions-and-recipe-owners.sql",
       "004-recipe-reviews.sql",
       "005-recipe-revisions.sql",
-      "006-monthly-feedback.sql"
+      "006-monthly-feedback.sql",
+      "007-recipe-bookmarks.sql"
     ]);
   });
 

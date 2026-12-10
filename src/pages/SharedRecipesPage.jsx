@@ -4,6 +4,8 @@ import { RecipeForm } from "../components/RecipeForm.jsx";
 import { RecipeFeedback } from "../components/RecipeFeedback.jsx";
 import { RevisionPanel } from "../components/RevisionPanel.jsx";
 import { MonthlyFeedbackPanel } from "../components/MonthlyFeedbackPanel.jsx";
+import { BookmarkButton } from "../components/BookmarkButton.jsx";
+import { RecipeCard } from "../components/RecipeCard.jsx";
 import { userFacingError } from "../error-messages.js";
 
 function sourceLabel(source) {
@@ -16,7 +18,7 @@ function scopeLabel(scope) {
   return scope.charAt(0).toUpperCase() + scope.slice(1);
 }
 
-export function SharedRecipesPage({ canManage = false }) {
+export function SharedRecipesPage({ canManage = false, catalog = false }) {
   const [recipes, setRecipes] = useState([]);
   const [listStatus, setListStatus] = useState("loading");
   const [listError, setListError] = useState("");
@@ -48,7 +50,11 @@ export function SharedRecipesPage({ canManage = false }) {
 
   useEffect(() => {
     loadRecipes();
-  }, []);
+    if (catalog) {
+      window.addEventListener("cooking-saver:catalog-updated", loadRecipes);
+      return () => window.removeEventListener("cooking-saver:catalog-updated", loadRecipes);
+    }
+  }, [catalog]);
 
   function beginCreate() {
     setMessage("");
@@ -142,7 +148,8 @@ export function SharedRecipesPage({ canManage = false }) {
 
   return (
     <section aria-labelledby="shared-recipes-heading">
-      <h1 id="shared-recipes-heading">Shared Recipes</h1>
+      {catalog ? <h2 id="shared-recipes-heading">Browse recipes</h2>
+        : <h1 id="shared-recipes-heading">Shared Recipes</h1>}
       {canManage ? (
         <button type="button" onClick={beginCreate}>Add Shared Recipe</button>
       ) : null}
@@ -217,6 +224,10 @@ export function SharedRecipesPage({ canManage = false }) {
                     </button>
                   </>
                 ) : null}
+                {catalog && <>
+                  <details><summary>View recipe</summary><RecipeCard recipe={recipe} /></details>
+                  <BookmarkButton recipeId={recipe.id} />
+                </>}
                 <RecipeFeedback recipeId={recipe.id} />
               </article>
             </li>
