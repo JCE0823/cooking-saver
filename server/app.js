@@ -9,6 +9,7 @@ import { createRecipeRouter } from "./recipe-routes.js";
 import { createSharedRecipeRouter } from "./shared-recipe-routes.js";
 import { createSessionAuth } from "./session-auth.js";
 import { createFeedbackRouter } from "./feedback-routes.js";
+import { createRevisionRouter } from "./revision-routes.js";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE_CONNECTION_ERROR_CODES = new Set([
@@ -46,6 +47,8 @@ export function createApp({
   repository,
   authRepository,
   feedbackPool,
+  revisionWorker,
+  revisionConfigured = false,
   generateRecipe,
   verifier,
   ownerEmail,
@@ -101,7 +104,12 @@ export function createApp({
   });
 
   if (feedbackPool) {
-    app.use("/api/shared-recipes", createFeedbackRouter(feedbackPool));
+    app.use("/api/shared-recipes", createFeedbackRouter(feedbackPool, revisionWorker?.wake));
+  }
+  if (revisionWorker) {
+    app.use("/api/recipe-revisions", createRevisionRouter({
+      pool: feedbackPool, repository, worker: revisionWorker, configured: revisionConfigured
+    }));
   }
 
   if (repository) {

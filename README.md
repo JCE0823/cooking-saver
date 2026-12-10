@@ -8,6 +8,13 @@ persistent recipe collection and begins with ten starter recipes.
 Open **Shared Recipes** and select **Feedback** on a recipe to see its average rating,
 rating count, and comments. Sign in to add, update, or remove your own review.
 
+## Round 2 · AI recipe revisions
+
+Shared recipes with at least 11 ratings and an average below 3 stars can generate a
+proposal based on comments. As the owner, open **AI revision drafts** on **Shared Recipes**
+to compare the original and proposed recipes, read the explanation, and publish or discard.
+See [DEPLOY.md](DEPLOY.md) for model configuration.
+
 Run `npm ci`, `npm test`, and `npm run build` to verify the project.
 
 ## Local development

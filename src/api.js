@@ -102,6 +102,12 @@ export const copySharedRecipe = (id) => requestJSON(
 
 export const listSharedRecipes = () => requestJSON("/api/shared-recipes");
 
+export const listRevisions = () => requestJSON("/api/recipe-revisions");
+export const actOnRevision = (id, action) => requestJSON(
+  `/api/recipe-revisions/${encodeURIComponent(id)}/${encodeURIComponent(action)}`,
+  { method: "POST" }
+);
+
 const feedbackPath = (id) => `/api/shared-recipes/${encodeURIComponent(id)}/feedback`;
 export const getFeedback = (id) => requestJSON(feedbackPath(id));
 export const saveFeedback = (id, review) => requestJSON(feedbackPath(id), {

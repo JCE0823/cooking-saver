@@ -285,8 +285,7 @@ export function createRecipeRepository(pool) {
     });
   }
 
-  async function updateShared(id, input) {
-    return withTransaction(pool, async (client) => {
+  async function updateSharedWithClient(client, id, input) {
       const result = await client.query(
         `UPDATE recipes
          SET name = $2,
@@ -314,6 +313,40 @@ export function createRecipeRepository(pool) {
       await client.query("DELETE FROM instructions WHERE recipe_id = $1", [id]);
       await insertChildren(client, id, input);
       return getRecipe(client, id);
+  }
+
+  async function updateShared(id, input) {
+    return withTransaction(pool, (client) => updateSharedWithClient(client, id, input));
+  }
+
+  async function getSharedRevisionSource(id) {
+    const result = await pool.query(
+      "SELECT id FROM recipes WHERE id = $1 AND owner_user_id IS NULL", [id]
+    );
+    return result.rows.length ? getRecipe(pool, id) : null;
+  }
+
+  async function publishRevision(id) {
+    return withTransaction(pool, async (client) => {
+      const { rows: [job] } = await client.query(
+        "SELECT recipe_id, proposal FROM recipe_revisions WHERE id = $1 AND status = 'ready' FOR UPDATE",
+        [id]
+      );
+      if (!job) return null;
+      const current = await client.query(`
+        SELECT recipes.id FROM recipes
+        JOIN recipe_revisions AS job ON job.recipe_id = recipes.id
+        WHERE job.id = $1 AND job.source_version = recipes.updated_at
+          AND recipes.owner_user_id IS NULL
+        FOR UPDATE OF recipes
+      `, [id]);
+      if (!current.rows.length) {
+        await client.query("UPDATE recipe_revisions SET status = 'stale' WHERE id = $1", [id]);
+        return null;
+      }
+      const recipe = await updateSharedWithClient(client, job.recipe_id, job.proposal);
+      await client.query("UPDATE recipe_revisions SET status = 'published' WHERE id = $1", [id]);
+      return recipe;
     });
   }
 
@@ -336,6 +369,8 @@ export function createRecipeRepository(pool) {
     removePersonal,
     createShared,
     updateShared,
+    getSharedRevisionSource,
+    publishRevision,
     removeShared
   };
 }

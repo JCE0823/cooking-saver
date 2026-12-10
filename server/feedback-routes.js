@@ -1,6 +1,6 @@
 import express from "express";
 
-export function createFeedbackRouter(pool) {
+export function createFeedbackRouter(pool, onChange) {
   const router = express.Router();
 
   router.param("recipeId", (request, response, next, value) => {
@@ -55,6 +55,7 @@ export function createFeedbackRouter(pool) {
        SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, updated_at = CURRENT_TIMESTAMP`,
       [request.feedbackRecipeId, request.user.id, rating, comment.trim()]
     );
+    void onChange?.();
     return sendFeedback(request, response);
   });
 
@@ -64,6 +65,7 @@ export function createFeedbackRouter(pool) {
        AND recipe_id IN (SELECT id FROM recipes WHERE id = $1 AND owner_user_id IS NULL)`,
       [request.feedbackRecipeId, request.user.id]
     );
+    void onChange?.();
     return sendFeedback(request, response);
   });
 

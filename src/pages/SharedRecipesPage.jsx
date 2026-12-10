@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import * as api from "../api.js";
 import { RecipeForm } from "../components/RecipeForm.jsx";
 import { RecipeFeedback } from "../components/RecipeFeedback.jsx";
+import { RevisionPanel } from "../components/RevisionPanel.jsx";
 import { userFacingError } from "../error-messages.js";
 
 function sourceLabel(source) {
@@ -144,6 +145,7 @@ export function SharedRecipesPage({ canManage = false }) {
       {canManage ? (
         <button type="button" onClick={beginCreate}>Add Shared Recipe</button>
       ) : null}
+      {canManage && <RevisionPanel onPublished={loadRecipes} />}
 
       {message ? <p role="status">{message}</p> : null}
       {listStatus === "loading" ? <p role="status">Loading shared recipes…</p> : null}
